@@ -13,14 +13,23 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,6 +40,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.navigation.compose.rememberNavController
 import com.example.halifaxtransit.ui.theme.HalifaxTransitTheme
 import com.mapbox.geojson.Point
 import com.mapbox.maps.extension.compose.MapEffect
@@ -43,6 +57,7 @@ import com.mapbox.maps.plugin.locationcomponent.location
 import com.mapbox.maps.viewannotation.geometry
 import com.mapbox.maps.viewannotation.viewAnnotationOptions
 import kotlin.getValue
+import com.example.halifaxtransit.ui.screens.RoutesScreen
 
 class MainActivity : ComponentActivity() {
     private val mainViewModel: MainViewModel by viewModels()
@@ -87,10 +102,101 @@ class MainActivity : ComponentActivity() {
             }
 
             HalifaxTransitTheme {
-                DisplayMap()
+                MainScreen()
             }
         }
     } // End onCreate
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun MainScreen() {
+
+        val navController = rememberNavController()
+        var selectedItem by remember { mutableStateOf(0) }
+
+        // Navigation
+        Scaffold(
+            topBar = {
+                // Resource (CenterAlignedTopAppBar): https://developer.android.com/develop/ui/compose/components/app-bars
+                CenterAlignedTopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        titleContentColor = MaterialTheme.colorScheme.primary
+                    ),
+                    title = {
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            androidx.compose.foundation.layout.Column(
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                    Text(
+                                        text = "Halifax Transit Bus Tracker",
+                                        style = MaterialTheme.typography.titleLarge
+                                    )
+                            }
+                        }
+                    }
+                )
+            },
+            bottomBar = {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.primary
+                ) {
+                    NavigationBarItem(
+                        label = {
+                            Text("Map")
+                        },
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_action_map),
+                                contentDescription = "Location"
+                            )
+                        },
+                        selected = selectedItem == 0,
+                        onClick = {
+                            selectedItem = 0
+                            navController.navigate("map")
+                        }
+                    )
+
+                    NavigationBarItem(
+                        label = {
+                            Text("Routes")
+                        },
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_action_routes),
+                                contentDescription = "Routes"
+                            )
+                        },
+                        selected = selectedItem == 1,
+                        onClick = {
+                            selectedItem = 1
+                            navController.navigate("routes")
+                        }
+                    )
+                }
+            }
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = "map",
+                modifier = Modifier.padding(innerPadding)
+            ) {
+
+                composable(route = "map") {
+                    DisplayMap()
+                }
+
+                composable(route = "routes") {
+                    RoutesScreen()
+                }
+            }
+        }
+    }
 
     @Composable
     fun DisplayMap() {

@@ -60,6 +60,8 @@ dependencies {
     // Mapbox
     implementation("com.mapbox.maps:android-ndk27:11.16.2")
     implementation("com.mapbox.extension:maps-compose-ndk27:11.16.2")
+    implementation("androidx.navigation:navigation-compose:2.9.6")
+    implementation("io.coil-kt:coil-compose:2.7.0")
 
     // GTFS transit feed - https://gtfs.org/realtime/language-bindings/java/
     implementation(group = "org.mobilitydata", name= "gtfs-realtime-bindings", version= "0.0.8")
