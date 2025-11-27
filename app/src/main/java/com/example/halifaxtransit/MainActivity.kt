@@ -11,6 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,7 +45,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Brush
 import androidx.navigation.compose.rememberNavController
+import com.example.halifaxtransit.ui.screens.AnimatedSplashScreen
 import com.example.halifaxtransit.ui.theme.HalifaxTransitTheme
 import com.mapbox.geojson.Point
 import com.mapbox.maps.extension.compose.MapEffect
@@ -58,6 +61,10 @@ import com.mapbox.maps.viewannotation.geometry
 import com.mapbox.maps.viewannotation.viewAnnotationOptions
 import kotlin.getValue
 import com.example.halifaxtransit.ui.screens.RoutesScreen
+import com.example.halifaxtransit.ui.theme.GradientBeige
+import com.example.halifaxtransit.ui.theme.GradientBlue
+import com.example.halifaxtransit.ui.theme.GradientBlueLight
+import com.example.halifaxtransit.ui.theme.TransitNavy
 
 class MainActivity : ComponentActivity() {
     private val mainViewModel: MainViewModel by viewModels()
@@ -101,8 +108,16 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            var showSplash by remember { mutableStateOf(true) }
+
             HalifaxTransitTheme {
-                MainScreen()
+                if (showSplash) {
+                    AnimatedSplashScreen {
+                        showSplash = false
+                    }
+                } else {
+                    MainScreen()
+                }
             }
         }
     } // End onCreate
@@ -114,86 +129,90 @@ class MainActivity : ComponentActivity() {
         val navController = rememberNavController()
         var selectedItem by remember { mutableStateOf(0) }
 
-        // Navigation
+        val gradientBrush = Brush.horizontalGradient(
+            colors = listOf(
+                GradientBlueLight,
+                GradientBlue,
+                GradientBeige
+            )
+        )
+
         Scaffold(
             topBar = {
-                // Resource (CenterAlignedTopAppBar): https://developer.android.com/develop/ui/compose/components/app-bars
                 CenterAlignedTopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        titleContentColor = MaterialTheme.colorScheme.primary
-                    ),
                     title = {
                         Box(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth(),
                             contentAlignment = Alignment.Center
                         ) {
-                            androidx.compose.foundation.layout.Column(
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                    Text(
-                                        text = "Halifax Transit Bus Tracker",
-                                        style = MaterialTheme.typography.titleLarge
-                                    )
-                            }
+                            Text(
+                                text = "Halifax Transit",
+                                color = TransitNavy,
+                                style = MaterialTheme.typography.titleLarge
+                            )
                         }
-                    }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent
+                    ),
+                    modifier = Modifier
+                        .background(gradientBrush)
                 )
             },
+
             bottomBar = {
                 NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.primary
+                    containerColor = Color.Transparent,
+                    modifier = Modifier.background(gradientBrush)
                 ) {
+
                     NavigationBarItem(
-                        label = {
-                            Text("Map")
-                        },
-                        icon = {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_action_map),
-                                contentDescription = "Location"
-                            )
-                        },
                         selected = selectedItem == 0,
                         onClick = {
                             selectedItem = 0
                             navController.navigate("map")
+                        },
+                        icon = {
+                            Icon(
+                                painterResource(R.drawable.ic_action_map),
+                                contentDescription = "Map",
+                                tint = TransitNavy
+                            )
+                        },
+                        label = {
+                            Text("Map", color = TransitNavy)
                         }
                     )
 
                     NavigationBarItem(
-                        label = {
-                            Text("Routes")
-                        },
-                        icon = {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_action_routes),
-                                contentDescription = "Routes"
-                            )
-                        },
                         selected = selectedItem == 1,
                         onClick = {
                             selectedItem = 1
                             navController.navigate("routes")
+                        },
+                        icon = {
+                            Icon(
+                                painterResource(R.drawable.ic_action_routes),
+                                contentDescription = "Routes",
+                                tint = TransitNavy
+                            )
+                        },
+                        label = {
+                            Text("Routes", color = TransitNavy)
                         }
                     )
                 }
             }
         ) { innerPadding ->
+
             NavHost(
                 navController = navController,
                 startDestination = "map",
                 modifier = Modifier.padding(innerPadding)
             ) {
-
-                composable(route = "map") {
-                    DisplayMap()
-                }
-
-                composable(route = "routes") {
-                    RoutesScreen()
-                }
+                composable("map") { DisplayMap() }
+                composable("routes") { RoutesScreen() }
             }
         }
     }
