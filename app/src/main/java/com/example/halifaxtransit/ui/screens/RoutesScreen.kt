@@ -33,6 +33,7 @@ fun RoutesScreen() {
         modifier = Modifier
             .fillMaxSize()
             .background(
+                // Brush resource: https://developer.android.com/develop/ui/compose/graphics/draw/brush
                 brush = Brush.linearGradient(
                     colors = listOf(
                         GradientBlueLight,

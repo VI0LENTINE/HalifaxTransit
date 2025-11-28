@@ -129,6 +129,7 @@ class MainActivity : ComponentActivity() {
         val navController = rememberNavController()
         var selectedItem by remember { mutableStateOf(0) }
 
+        // Brush resource: https://developer.android.com/develop/ui/compose/graphics/draw/brush
         val gradientBrush = Brush.horizontalGradient(
             colors = listOf(
                 GradientBlueLight,

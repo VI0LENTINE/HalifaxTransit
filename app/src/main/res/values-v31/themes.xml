@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+<!--    System splash screen resource (from Brightspace):
+https://developer.android.com/develop/ui/views/launch/splash-screen#kts-->
+
+    <style name="Theme.HalifaxTransit" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/logo</item>
+        <item name="android:windowSplashScreenBackground">@color/blue</item>
+        <item name="android:windowSplashScreenAnimationDuration">800</item>
+    </style>
+
+</resources>

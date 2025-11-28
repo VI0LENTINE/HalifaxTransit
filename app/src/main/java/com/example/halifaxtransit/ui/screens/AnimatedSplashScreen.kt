@@ -24,10 +24,12 @@ import kotlinx.coroutines.delay
 @Composable
 fun AnimatedSplashScreen(onFinished: () -> Unit) {
 
-    // Animation setup (scaling the logo)
+    // Scaling the logo
     val scale = remember { Animatable(0.8f) }
 
     LaunchedEffect(Unit) {
+        // animateTo() resource: https://developer.android.com/develop/ui/compose/animation/quick-guide
+        // Easing resource: https://developer.android.com/develop/ui/compose/animation/customize
         scale.animateTo(
             targetValue = 1.15f,
             animationSpec = tween(
