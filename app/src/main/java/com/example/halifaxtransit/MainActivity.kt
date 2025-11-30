@@ -44,8 +44,10 @@ import androidx.core.content.ContextCompat
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Brush
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import com.example.halifaxtransit.ui.screens.AnimatedSplashScreen
 import com.example.halifaxtransit.ui.theme.HalifaxTransitTheme
@@ -212,18 +214,23 @@ class MainActivity : ComponentActivity() {
                 startDestination = "map",
                 modifier = Modifier.padding(innerPadding)
             ) {
-                composable("map") { DisplayMap() }
-                composable("routes") { RoutesScreen() }
+                composable("map") { DisplayMap(viewModel = mainViewModel) }
+                composable("routes") { RoutesScreen(viewModel = mainViewModel) }
             }
         }
     }
 
     @Composable
-    fun DisplayMap() {
+    fun DisplayMap(viewModel: MainViewModel) {
 
         // Get entities (bus positions) from ViewModel
         val gtfsFeed by mainViewModel.gtfs.collectAsState()
         val busPositions = gtfsFeed?.entityList
+
+        val selectedRoutes by produceState(initialValue = emptyList<Int>()) {
+            value = viewModel.getSelectedRouteIds()
+        }
+
 
         val mapViewportState = rememberMapViewportState {
             // set default camera zoom on Halifax centre
@@ -282,6 +289,49 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier.padding(top = 8.dp)
                             )
                         }
+                    }
+                }
+            }
+            busPositions?.forEach { bus ->
+
+                val rawRouteId = bus.vehicle.trip.routeId
+                val routeId = rawRouteId.toIntOrNull()
+
+                if (routeId == null) {
+                    Log.e("BUS", "Invalid routeId from GTFS: $rawRouteId")
+                    return@forEach
+                }
+
+                val highlight = selectedRoutes.contains(routeId)
+                val icon = if (highlight) R.drawable.busblue else R.drawable.bus
+
+                ViewAnnotation(
+                    options = viewAnnotationOptions {
+                        geometry(
+                            Point.fromLngLat(
+                                bus.vehicle.position.longitude.toDouble(),
+                                bus.vehicle.position.latitude.toDouble()
+                            )
+                        )
+                    }
+                ) {
+                    Box(
+                        modifier = Modifier.size(48.dp),
+                        contentAlignment = Alignment.TopCenter
+                    ) {
+                        Image(
+                            painter = painterResource(id = icon),
+                            contentDescription = "Route $routeId",
+                            modifier = Modifier.fillMaxSize()
+                        )
+
+                        Text(
+                            text = routeId.toString(),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
                     }
                 }
             }

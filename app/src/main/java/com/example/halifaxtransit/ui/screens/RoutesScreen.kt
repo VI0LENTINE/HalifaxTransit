@@ -1,6 +1,7 @@
 package com.example.halifaxtransit.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -10,30 +11,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.example.halifaxtransit.MainViewModel
 import com.example.halifaxtransit.ui.theme.*
 
-@Preview
 @Composable
-fun RoutesScreen() {
+fun RoutesScreen(viewModel: MainViewModel) {
 
-    val routes = listOf(
-        Route("1", "Spring Garden", "To Mumford Terminal"),
-        Route("2", "Fairview", "To Lacewood Terminal"),
-        Route("4", "Universities", "To Dal / SMU Loop"),
-        Route("9", "Bayers Lake", "To Bayers Lake Park"),
-        Route("29", "Cove", "To Williams Lake"),
-        Route("80", "Sackville", "To Sackville Terminal")
-    )
+    val routes by viewModel.allRoutes.collectAsState()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(
-                // Brush resource: https://developer.android.com/develop/ui/compose/graphics/draw/brush
                 brush = Brush.linearGradient(
                     colors = listOf(
                         GradientBlueLight,
@@ -45,7 +39,6 @@ fun RoutesScreen() {
             .padding(16.dp)
     ) {
 
-        // Search Card
         Card(
             shape = RoundedCornerShape(12.dp),
             colors = CardDefaults.cardColors(containerColor = GradientBeigeLight),
@@ -53,10 +46,11 @@ fun RoutesScreen() {
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text("Find a Route", color = TransitNavy)
+
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Button(
-                    onClick = { /* search */ },
+                    onClick = { /* TODO: search */ },
                     colors = ButtonDefaults.buttonColors(containerColor = GradientBlueDeep),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -67,39 +61,41 @@ fun RoutesScreen() {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Routes List
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(routes) { route ->
-                RouteCard(route)
+                RouteCard(
+                    routeId = route.routeId,
+                    name = route.routeName,
+                    isSelected = route.isSelected,
+                    onToggle = { viewModel.toggleRoute(route) }
+                )
             }
         }
     }
 }
 
-// Data
-data class Route(
-    val number: String,
-    val name: String,
-    val direction: String
-)
-
-// Card Composable
 @Composable
-fun RouteCard(route: Route) {
+fun RouteCard(
+    routeId: Int,
+    name: String,
+    isSelected: Boolean,
+    onToggle: () -> Unit
+) {
     Card(
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = GradientBeigeLight),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onToggle() }
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
 
-            // Route Badge
             Box(
                 modifier = Modifier
                     .size(48.dp)
@@ -107,7 +103,7 @@ fun RouteCard(route: Route) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = route.number,
+                    text = routeId.toString(),
                     color = Color.White,
                     style = MaterialTheme.typography.titleMedium
                 )
@@ -115,29 +111,16 @@ fun RouteCard(route: Route) {
 
             Spacer(modifier = Modifier.width(16.dp))
 
-            // Route Details
             Column {
-                Text(
-                    text = route.name,
-                    color = TransitNavy,
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Text(
-                    text = route.direction,
-                    color = TransitNavy.copy(alpha = 0.7f),
-                    style = MaterialTheme.typography.bodySmall
-                )
+                Text(name, color = TransitNavy, style = MaterialTheme.typography.titleMedium)
             }
 
             Spacer(modifier = Modifier.weight(1f))
 
-            // View Button
-            Button(
-                onClick = { /* TODO */ },
-                colors = ButtonDefaults.buttonColors(containerColor = GradientBlueDeep)
-            ) {
-                Text("View", color = Color.White)
-            }
+            Checkbox(
+                checked = isSelected,
+                onCheckedChange = { onToggle() }
+            )
         }
     }
 }
