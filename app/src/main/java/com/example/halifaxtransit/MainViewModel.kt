@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.halifaxtransit.data.Route
 import com.example.halifaxtransit.data.TransitDatabase
+import com.example.halifaxtransit.data.RouteRepository
 import com.google.transit.realtime.GtfsRealtime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,48 +17,37 @@ import java.net.URL
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
+    // GTFS realtime feed
     private val _gtfs = MutableStateFlow<GtfsRealtime.FeedMessage?>(null)
     val gtfs = _gtfs.asStateFlow()
 
+    // Database + repository
     private val db = TransitDatabase.getDatabase(application)
-    private val dao = db.routeDao()
+    private val routeDao = db.routeDao()
+    private val repository = RouteRepository(application, routeDao)
 
+    // UI routes state
     val allRoutes = MutableStateFlow<List<Route>>(emptyList())
 
     init {
-        viewModelScope.launch(Dispatchers.IO) {
-            seedDatabase()
+        viewModelScope.launch {
+            repository.seedRoutesIfEmpty()
             loadRoutes()
         }
     }
 
-    private fun seedDatabase() = viewModelScope.launch(Dispatchers.IO) {
-        val existing = dao.getAllRoutes()
-
-        if (existing.isEmpty()) {
-            val halifaxRoutes = listOf(
-                Route(1, "1 Spring Garden"),
-                Route(2, "2 Fairview"),
-                Route(3, "3 Crosstown"),
-                Route(4, "4 Rosedale")
-            )
-
-            dao.insertRoutes(halifaxRoutes)
-        }
-    }
-
     fun loadRoutes() = viewModelScope.launch(Dispatchers.IO) {
-        allRoutes.value = dao.getAllRoutes()
+        allRoutes.value = repository.getAllRoutes()
     }
 
     fun toggleRoute(route: Route) = viewModelScope.launch(Dispatchers.IO) {
         val updated = route.copy(isSelected = !route.isSelected)
-        dao.updateRoute(updated)
+        routeDao.updateRoute(updated)
         loadRoutes()
     }
 
-    suspend fun getSelectedRouteIds(): List<Int> {
-        return dao.getSelectedRoutes().map { it.routeId }
+    suspend fun getSelectedRouteIds(): List<String> {
+        return routeDao.getSelectedRoutes().map { it.routeId }
     }
 
     fun loadGtfsBusPositions() {
@@ -67,7 +57,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val feed = withContext(Dispatchers.IO) {
                     GtfsRealtime.FeedMessage.parseFrom(url.openStream())
                 }
-
                 _gtfs.value = feed
             } catch (e: Exception) {
                 Log.e("GTFS", "Error loading GTFS: $e")

@@ -227,7 +227,7 @@ class MainActivity : ComponentActivity() {
         val gtfsFeed by mainViewModel.gtfs.collectAsState()
         val busPositions = gtfsFeed?.entityList
 
-        val selectedRoutes by produceState(initialValue = emptyList<Int>()) {
+        val selectedRoutes by produceState(initialValue = emptyList()) {
             value = viewModel.getSelectedRouteIds()
         }
 
@@ -302,7 +302,7 @@ class MainActivity : ComponentActivity() {
                     return@forEach
                 }
 
-                val highlight = selectedRoutes.contains(routeId)
+                val highlight = selectedRoutes.contains(routeId.toString())
                 val icon = if (highlight) R.drawable.busblue else R.drawable.bus
 
                 ViewAnnotation(

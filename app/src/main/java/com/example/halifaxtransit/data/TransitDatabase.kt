@@ -5,13 +5,14 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [Route::class], version = 1)
+@Database(entities = [Route::class], version = 2, exportSchema = false)
 abstract class TransitDatabase : RoomDatabase() {
 
     abstract fun routeDao(): RouteDao
 
     companion object {
-        @Volatile private var INSTANCE: TransitDatabase? = null
+        @Volatile
+        private var INSTANCE: TransitDatabase? = null
 
         fun getDatabase(context: Context): TransitDatabase {
             return INSTANCE ?: synchronized(this) {

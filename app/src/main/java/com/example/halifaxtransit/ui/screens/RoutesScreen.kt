@@ -79,7 +79,7 @@ fun RoutesScreen(viewModel: MainViewModel) {
 
 @Composable
 fun RouteCard(
-    routeId: Int,
+    routeId: String,
     name: String,
     isSelected: Boolean,
     onToggle: () -> Unit
@@ -103,7 +103,7 @@ fun RouteCard(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = routeId.toString(),
+                    text = routeId,
                     color = Color.White,
                     style = MaterialTheme.typography.titleMedium
                 )
